@@ -238,6 +238,7 @@ export interface PositionResult {
   positionTitle: string;
   maxVotesPerVoter: number;
   order?: number;
+  withheldVotes: number;
   results: CandidateResult[];
 }
 

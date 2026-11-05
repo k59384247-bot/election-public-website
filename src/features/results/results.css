@@ -64,6 +64,8 @@
 .winner-breakdown .result-person__top { margin-bottom: var(--space-2); }
 .winner-breakdown .result-count { grid-column: 2; width: 100%; flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; padding-left: 0; }
 .winner-breakdown .result-count strong { font-size: var(--fs-body-lg); }
+.winner-breakdown .result-row.result-row--withheld { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); background: var(--color-neutral-50); }
+.winner-breakdown .result-row--withheld > strong { flex-shrink: 0; font-size: var(--fs-body-lg); line-height: var(--lh-body-lg); color: var(--color-neutral-900); }
 .winner-breakdown .result-note { color: var(--color-neutral-600); margin-top: var(--space-4); }
 .tenant-shell button { cursor: pointer; }
 .tenant-shell :is(button, a, summary, select, [tabindex]):focus-visible { outline: 3px solid var(--color-gold); outline-offset: 4px; }

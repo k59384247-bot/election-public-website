@@ -28,13 +28,13 @@ export function ResultPositionCard({ position, index }: { position: ResultPositi
         </div>) : <div className="winner-empty"><h4>No candidate elected</h4><p>{position.candidates.length === 0 ? 'No candidates were configured for this position.' : position.candidates.every((candidate) => candidate.votes === 0) ? 'No positive votes were recorded for this position.' : 'No elected candidate has been declared for this position.'}</p></div>}
       </div>
       {tied && <p className="winner-tie-copy">{position.seats === 1 ? 'The leading candidates are tied for one seat.' : 'All candidates tied at the winning cutoff are elected under the current result rules.'}</p>}
-      {position.candidates.length > 0 && <details className="winner-breakdown"><summary>
+      <details className="winner-breakdown"><summary>
         <span className="winner-breakdown__label--closed">View full count</span>
         <span className="winner-breakdown__label--open">Hide full count</span>
         <span className="visually-hidden"> for {position.title}</span>
         <span className="winner-breakdown__toggle" aria-hidden="true"><ChevronDown size={20} /></span>
       </summary>
-        <ul className="result-rows" role="list" aria-label={`${position.title} candidate results`}>
+        <ul className="result-rows" role="list" aria-label={`${position.title} results`}>
           {position.candidates.map((candidate) => {
             const declaredElected = candidate.winner && !(candidate.isTie && position.seats === 1);
             return <li className={`result-row${declaredElected ? ' result-row--elected' : ''}`} key={candidate.candidateId}>
@@ -44,9 +44,13 @@ export function ResultPositionCard({ position, index }: { position: ResultPositi
             <div className="result-count"><strong>{candidate.votes.toLocaleString('en-US')} <span>votes</span></strong><span>{candidate.percent.toFixed(2)}% of selections</span></div>
           </li>;
           })}
+          <li className="result-row result-row--withheld" key="withheld-votes">
+            <span className="candidate__name">Withheld votes</span>
+            <strong>{position.withheldVotes.toLocaleString('en-US')}</strong>
+          </li>
         </ul>
         {position.seats > 1 && <p className="result-note">Voters could select up to {position.seats} candidates.</p>}
-      </details>}
+      </details>
     </div>
   </section>;
 }

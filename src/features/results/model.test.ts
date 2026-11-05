@@ -6,11 +6,11 @@ const election = { positions: [{ id: 'p1', title: 'President', order: 2, maxVote
   { id: 'a', name: 'Same name', photoUrl: 'https://example.test/a.png' }, { id: 'b', name: 'Same name', photoUrl: null },
 ] }] } as Election;
 const results: ElectionResults = { electionId: 'e1', title: 'Election', totalVotesCast: 2, positions: [
-  { positionId: 'p1', positionTitle: 'President', maxVotesPerVoter: 1, results: [
+  { positionId: 'p1', positionTitle: 'President', maxVotesPerVoter: 1, withheldVotes: 1, results: [
     { candidateId: 'b', candidateName: 'Same name', votes: 1, percent: 50, winner: true, isTie: true },
     { candidateId: 'a', candidateName: 'Same name', votes: 1, percent: 50, winner: true, isTie: true },
   ] },
-  { positionId: 'empty', positionTitle: 'Empty', maxVotesPerVoter: 2, order: 0, results: [] },
+  { positionId: 'empty', positionTitle: 'Empty', maxVotesPerVoter: 2, order: 0, withheldVotes: 0, results: [] },
 ] };
 
 describe('public results model', () => {

@@ -2,7 +2,7 @@ import type { Election, ElectionResults, CandidateResult } from '@/lib/types';
 
 export interface ResultCandidate extends CandidateResult { photoUrl: string | null; }
 export interface ResultPosition {
-  id: string; title: string; seats: number; order: number; candidates: ResultCandidate[];
+  id: string; title: string; seats: number; order: number; withheldVotes: number; candidates: ResultCandidate[];
 }
 
 export function buildResultsView(results: ElectionResults, election: Election): ResultPosition[] {
@@ -12,6 +12,7 @@ export function buildResultsView(results: ElectionResults, election: Election): 
       id: position.positionId, title: position.positionTitle || configured?.title || 'Position',
       seats: position.maxVotesPerVoter || configured?.maxVotesPerVoter || 1,
       order: position.order ?? configured?.order ?? 0,
+      withheldVotes: position.withheldVotes,
       candidates: [...position.results].map((candidate) => ({ ...candidate,
         candidateName: candidate.candidateName || configured?.candidates.find((item) => item.id === candidate.candidateId)?.name || 'Candidate',
         photoUrl: configured?.candidates.find((item) => item.id === candidate.candidateId)?.photoUrl ?? null,
