@@ -1437,13 +1437,17 @@
   }
 
   .position__name {
-    font-size: var(--fs-heading-sm);
+    font-size: 18px;
     line-height: 1.2;
   }
 
   .position__limit-label {
     font-size: 12px;
     line-height: 16px;
+  }
+
+  .position__limit {
+    gap: 0;
   }
 
   .position__limit-label-full {
@@ -1455,7 +1459,7 @@
   }
 
   .position__limit-value {
-    padding: 6px var(--space-4);
+    padding: 6px 4px;
     font-size: var(--fs-sm);
     line-height: var(--lh-sm);
   }
@@ -1536,6 +1540,17 @@
   .pagination__center {
     order: -1;
     flex-basis: 100%;
+    width: 100%;
+    min-width: 0;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-3);
+  }
+
+  .pagination__numbers {
+    min-width: 0;
+    max-width: 100%;
+    flex-wrap: wrap;
     justify-content: center;
   }
 

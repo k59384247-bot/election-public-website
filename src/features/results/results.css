@@ -36,8 +36,9 @@
 .result-note--tie { color: var(--color-gold-100); }
 .winner-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-10) var(--space-6); }
 .winner-position { display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; }
+.winner-position .position__bar { min-height: 64px; padding: 12px 20px; border-radius: 32px; gap: var(--space-3); }
 .winner-position .position__icon-badge { display: none; }
-.winner-position .position__name { font-size: 19px; line-height: 24px; }
+.winner-position .position__name { font-size: 19px; line-height: 24px; text-wrap: balance; }
 .winner-card { min-width: 0; cursor: default; padding: var(--space-8); gap: var(--space-8); border-color: var(--color-gold); background: var(--color-selected-bg); }
 .winner-card--tie { background: var(--color-neutral-50); border-color: var(--color-neutral-500); }
 .winner-card__people { display: flex; flex-direction: column; gap: var(--space-5); }
@@ -91,6 +92,8 @@
   .winner-card { padding: var(--space-5); }
   .winner-person { gap: var(--space-3); }
   .winner-person p { font-size: var(--fs-body); line-height: var(--lh-body); }
+  .winner-position .position__bar { min-height: 56px; padding: 10px 16px; border-radius: 28px; gap: var(--space-2); }
+  .winner-position .position__name { font-size: 18px; line-height: 22px; }
 }
 
 .winner-empty h4 { margin: 0 0 var(--space-3); font-size: var(--fs-heading-sm); line-height: var(--lh-heading-sm); color: var(--color-neutral-900); overflow-wrap: anywhere; }

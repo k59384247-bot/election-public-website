@@ -74,6 +74,7 @@ export function Pagination({
           value={perPageValue}
           options={perPageOptions}
           onChange={handlePerPageChange}
+          mobileIconOnly
         />
         <div className="pagination__numbers">
           {Array.from({ length: totalPages }, (_, i) => i + 1).map((pageNumber) => (

@@ -728,6 +728,16 @@
   object-fit: cover;
 }
 
+.event-card__media.event-card__media--fit-image {
+  height: auto;
+}
+
+.event-card__media--fit-image .event-card__media-img {
+  display: block;
+  height: auto;
+  object-fit: contain;
+}
+
 /* Category tag (bottom-left of the media panel), e.g. "Election" */
 .event-card__tag {
   position: absolute;

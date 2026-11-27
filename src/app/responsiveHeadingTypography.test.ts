@@ -44,7 +44,7 @@ describe('responsive heading typography', () => {
         '.position__name',
         'font-size'
       )
-    ).toBe('var(--fs-heading-sm)');
+    ).toBe('18px');
     expect(
       mobileDeclaration('src/app/components.css', '.event-card__title', 'font-size')
     ).toBe('var(--fs-heading-sm)');

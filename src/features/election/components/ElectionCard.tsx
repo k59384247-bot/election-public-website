@@ -64,7 +64,7 @@ export function ElectionCard({ election }: { election: ElectionSummary }) {
         <span aria-hidden="true" />
       </Link>
 
-      <div className="event-card__media">
+      <div className={`event-card__media${election.thumbnailUrl ? ' event-card__media--fit-image' : ''}`}>
         {election.thumbnailUrl ? (
           // Matches the existing plain-img design; the thumbnail is decorative.
           // eslint-disable-next-line @next/next/no-img-element

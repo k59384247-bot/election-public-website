@@ -13,6 +13,10 @@
   white-space: nowrap;
 }
 
+.per-page__label-icon {
+  display: none;
+}
+
 .per-page__control {
   position: relative;
 }
@@ -78,4 +82,34 @@
 .per-page__option--selected {
   background: var(--color-selected-bg);
   color: var(--color-amber);
+}
+
+@media (max-width: 640px) {
+  .per-page--mobile-icon .per-page__label {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 24px;
+    width: 24px;
+    height: 24px;
+  }
+
+  .per-page--mobile-icon .per-page__label-icon {
+    display: block;
+    width: 20px;
+    height: 20px;
+  }
+
+  .per-page--mobile-icon .per-page__label-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
 }

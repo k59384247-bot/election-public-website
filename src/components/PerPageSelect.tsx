@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
-import { ArrowUpDown } from 'lucide-react';
+import { ArrowUpDown, List } from 'lucide-react';
 import './PerPageSelect.css';
 
 /**
@@ -18,12 +18,14 @@ export function PerPageSelect({
   value,
   options,
   onChange,
+  mobileIconOnly = false,
 }: {
   id: string;
   label: string;
   value: number;
   options: readonly number[];
   onChange: (value: number) => void;
+  mobileIconOnly?: boolean;
 }) {
   const [isOpen, setIsOpen] = useState(false);
   const [highlightedIndex, setHighlightedIndex] = useState(0);
@@ -91,9 +93,10 @@ export function PerPageSelect({
   }
 
   return (
-    <div className="per-page" ref={rootRef}>
+    <div className={`per-page${mobileIconOnly ? ' per-page--mobile-icon' : ''}`} ref={rootRef}>
       <span className="per-page__label" id={labelId}>
-        {label}
+        {mobileIconOnly && <List className="per-page__label-icon" aria-hidden="true" />}
+        <span className="per-page__label-text">{label}</span>
       </span>
 
       <div className="per-page__control">
