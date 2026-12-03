@@ -5,7 +5,14 @@
  */
 
 import { apiRequest } from '@/lib/apiClient';
-import type { Election, ElectionSummary, PaginationMeta, ElectionResults, ElectionReportDownload } from '@/lib/types';
+import type {
+  Election,
+  ElectionSummary,
+  PaginationMeta,
+  ElectionResults,
+  ElectionReportDownload,
+  LiveVoteCountResponse,
+} from '@/lib/types';
 import { fetchAllCursorPages } from './pagination';
 
 const DEFAULT_LIMIT = 12;
@@ -71,6 +78,21 @@ export async function getElectionById(tenantId: string, electionId: string): Pro
   const { data } = await apiRequest<Election>(`/v1/elections/${encodeURIComponent(electionId)}`, {
     tenantId, cache: 'no-store',
   });
+  return data;
+}
+
+/**
+ * Current candidate totals are returned only when the election manager has
+ * enabled public live counts and voting is open or paused.
+ */
+export async function getElectionLiveVoteCount(
+  tenantId: string,
+  electionId: string,
+): Promise<LiveVoteCountResponse> {
+  const { data } = await apiRequest<LiveVoteCountResponse>(
+    '/v1/elections/' + encodeURIComponent(electionId) + '/live-tallies',
+    { tenantId, cache: 'no-store' }
+  );
   return data;
 }
 

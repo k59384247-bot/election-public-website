@@ -291,6 +291,12 @@
   },
   "decisions": [
     {
+      "date": "2026-12-01",
+      "decision": "Place opt-in live candidate totals in a compact panel on the left side of the public vote page, after election metadata. Keep candidates in ballot order, show count and share of candidate votes for each position, and avoid leader badges or demographic breakdowns.",
+      "source": "User marked the left-side placement in a screenshot and approved the public tally contents and status behavior.",
+      "scope": "Public live vote-count panel placement and presentation."
+    },
+    {
       "date": "2026-10-13",
       "decision": "Use a softly tinted full-count expand row with dark text, a plain chevron and a subtle hover state. Its label changes between View full count and Hide full count. The outcome-first subtitle is removed.",
       "source": "User requested a clearer disclosure control and rejected the outlined button with a circular chevron; revised to a restrained expand row.",

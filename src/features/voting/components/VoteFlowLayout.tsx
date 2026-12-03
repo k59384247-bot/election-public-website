@@ -8,6 +8,7 @@ import type { Election, ElectionVisibility, PublicElectionStatus } from '@/lib/t
 import { useElection } from '@/features/election/useElection';
 import { getElectionById } from '@/features/election/api';
 import { ElectionMeta } from '@/features/election/components/ElectionMeta';
+import { LiveVoteCount } from './LiveVoteCount';
 import { AssistanceCard } from './AssistanceCard';
 import { useTenant } from '@/features/tenant/TenantContext';
 import { TenantLogo } from '@/features/tenant/components/TenantLogo';
@@ -119,6 +120,10 @@ export function VoteFlowLayout({
                 endDate={displayedElection.endDate}
               />
             )}
+
+            {electionStatus ? (
+              <LiveVoteCount electionId={electionId} status={electionStatus} />
+            ) : null}
           </section>
 
           <ElectionAccessGate status={electionStatus}>

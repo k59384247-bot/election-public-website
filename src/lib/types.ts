@@ -132,6 +132,24 @@ export interface Election {
   positions: Position[];
 }
 
+export interface LiveVoteCountCandidate {
+  id: string;
+  name: string;
+  votes: number;
+}
+
+export interface LiveVoteCountPosition {
+  id: string;
+  title: string;
+  candidates: LiveVoteCountCandidate[];
+}
+
+export interface LiveVoteCountResponse {
+  enabled: boolean;
+  status: PublicElectionStatus;
+  positions?: LiveVoteCountPosition[];
+}
+
 /**
  * Summary shape for GET /v1/elections (list endpoint, Appendix A).
  * Deliberately excludes positions/candidates — do not reuse `Election` here.
