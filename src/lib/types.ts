@@ -141,6 +141,7 @@ export interface LiveVoteCountCandidate {
 export interface LiveVoteCountPosition {
   id: string;
   title: string;
+  withheldVotes?: number;
   candidates: LiveVoteCountCandidate[];
 }
 

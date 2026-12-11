@@ -14,7 +14,7 @@ const activeStatuses: PublicElectionStatus[] = ['voting_open', 'voting_paused'];
 const response = (status: PublicElectionStatus): LiveVoteCountResponse => ({
   enabled: true,
   status,
-  positions: [{ id: 'p1', title: 'President', candidates: [{ id: 'c1', name: 'Candidate', votes: 5 }] }],
+  positions: [{ id: 'p1', title: 'President', withheldVotes: 2, candidates: [{ id: 'c1', name: 'Candidate', votes: 5 }] }],
 });
 let client: QueryClient;
 function mount(status: PublicElectionStatus) {
@@ -55,6 +55,8 @@ describe('public live vote count polling', () => {
     mount(status);
     await advance(1);
     expect(screen.getByText('Live vote count')).toBeTruthy();
+    expect(screen.getByText('Withheld votes')).toBeTruthy();
+    expect(screen.getByText('2')).toBeTruthy();
     expect(api.liveCount).toHaveBeenCalledTimes(1);
     await advance(29_999);
     expect(api.liveCount).toHaveBeenCalledTimes(2);

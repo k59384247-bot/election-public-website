@@ -82,8 +82,8 @@ export async function getElectionById(tenantId: string, electionId: string): Pro
 }
 
 /**
- * Current candidate totals are returned only when the election manager has
- * enabled public live counts and voting is open or paused.
+ * Current candidate and withheld totals are returned only when the election
+ * manager has enabled public live counts and voting is open or paused.
  */
 export async function getElectionLiveVoteCount(
   tenantId: string,

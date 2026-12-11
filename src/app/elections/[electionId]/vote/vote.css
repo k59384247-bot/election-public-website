@@ -1730,6 +1730,24 @@
   min-width: 0;
 }
 
+.live-vote-count__withheld {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding-top: var(--space-3);
+  border-top: 1px solid rgba(209, 204, 197, 0.16);
+  color: rgba(209, 204, 197, 0.78);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+}
+
+.live-vote-count__withheld strong {
+  color: var(--color-header-text);
+  font-size: var(--fs-body);
+  font-variant-numeric: tabular-nums;
+}
+
 .live-vote-count__candidate-main {
   display: flex;
   align-items: baseline;

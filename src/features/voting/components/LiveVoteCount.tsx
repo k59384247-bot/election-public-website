@@ -70,7 +70,7 @@ export function LiveVoteCount({
         Unofficial counts refresh about every 30 seconds.
       </p>
       <p className="live-vote-count__legend">
-        Percentages show each candidate&apos;s share of the candidate votes for that position.
+        Percentages show each candidate&apos;s share of candidate votes. Withheld votes are listed separately.
       </p>
 
       <div className="live-vote-count__positions">
@@ -109,6 +109,10 @@ export function LiveVoteCount({
                     </li>
                   );
                 })}
+                <li className="live-vote-count__withheld">
+                  <span>Withheld votes</span>
+                  <strong>{formatVoteCount(position.withheldVotes ?? 0)}</strong>
+                </li>
               </ul>
             </section>
           );
