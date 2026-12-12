@@ -1623,6 +1623,97 @@
 }
 
 
+/* ----- Public live votes entry point and page ---------------------------- */
+.live-vote-link {
+  display: inline-flex;
+  align-items: center;
+  align-self: center;
+  gap: var(--space-2);
+  min-height: 40px;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-btn);
+  color: var(--color-gold-100);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  line-height: var(--lh-sm);
+  text-decoration: none;
+  transition: background-color 150ms ease-out, color 150ms ease-out;
+}
+
+.live-vote-link:hover {
+  background-color: rgba(244, 201, 93, 0.1);
+  color: var(--color-header-text);
+}
+
+.live-vote-link__icon {
+  width: 16px;
+  height: 16px;
+}
+
+.live-vote-link__arrow {
+  width: 14px;
+  height: 14px;
+  opacity: 0.75;
+}
+
+.live-vote-link--hero {
+  align-self: flex-start;
+}
+
+.live-votes-back {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: var(--space-2);
+  min-height: 44px;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-btn);
+  color: var(--color-body-text);
+  font-size: var(--fs-sm);
+  text-decoration: none;
+}
+
+.live-votes-back:hover {
+  background-color: rgba(250, 249, 247, 0.08);
+  color: var(--color-header-text);
+}
+
+.live-votes-back__icon {
+  width: 18px;
+  height: 18px;
+}
+
+.vote--live-votes .vote__main {
+  max-width: 880px;
+}
+
+.live-votes-page__state {
+  width: 100%;
+}
+
+.live-vote-count--state {
+  align-items: flex-start;
+}
+
+.live-vote-count--state p {
+  margin: 0;
+}
+
+.live-vote-count__retry {
+  min-height: 44px;
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid rgba(244, 201, 93, 0.45);
+  border-radius: var(--radius-btn);
+  background: transparent;
+  color: var(--color-gold-100);
+  font: inherit;
+  font-weight: 600;
+}
+
+.live-vote-count__retry:hover {
+  background: rgba(244, 201, 93, 0.1);
+}
+
 /* ----- Opt-in public live vote count -------------------------------------- */
 .live-vote-count {
   display: flex;

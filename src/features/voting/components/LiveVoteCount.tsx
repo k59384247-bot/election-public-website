@@ -10,20 +10,14 @@ const STATUSES_TO_POLL = new Set<PublicElectionStatus>([
   'voting_paused',
 ]);
 
-function formatVoteCount(value: number): string {
-  return new Intl.NumberFormat('en-NG').format(value);
+function isLiveStatus(status: PublicElectionStatus | undefined): boolean {
+  return status === 'voting_open' || status === 'voting_paused';
 }
 
-export function LiveVoteCount({
-  electionId,
-  status,
-}: {
-  electionId: string;
-  status: PublicElectionStatus;
-}) {
+export function useLiveVoteCountQuery(electionId: string, status: PublicElectionStatus) {
   const { tenantId } = useTenant();
   const shouldPoll = STATUSES_TO_POLL.has(status);
-  const { data, isError } = useQuery({
+  return useQuery({
     queryKey: ['public-election-live-tallies', tenantId, electionId],
     queryFn: () => getElectionLiveVoteCount(tenantId, electionId),
     enabled: (query) => shouldPoll && (
@@ -34,15 +28,57 @@ export function LiveVoteCount({
     refetchInterval: 30_000,
     refetchIntervalInBackground: false,
   });
+}
 
-  if (
-    isError ||
-    !shouldPoll ||
-    !data?.enabled ||
-    !data.positions ||
-    (data.status !== 'voting_open' && data.status !== 'voting_paused')
-  ) {
-    return null;
+function formatVoteCount(value: number): string {
+  return new Intl.NumberFormat('en-NG').format(value);
+}
+
+export function LiveVoteCount({
+  electionId,
+  status,
+  showUnavailable = false,
+}: {
+  electionId: string;
+  status: PublicElectionStatus;
+  showUnavailable?: boolean;
+}) {
+  const query = useLiveVoteCountQuery(electionId, status);
+  const { data, isError, isLoading, refetch } = query;
+  const shouldPoll = STATUSES_TO_POLL.has(status);
+  const responseIsLive = isLiveStatus(data?.status);
+
+  if (showUnavailable && isError && !data) {
+    return (
+      <section className="live-vote-count live-vote-count--state" role="status">
+        <h2 className="live-vote-count__title">Live vote count unavailable</h2>
+        <p>Live votes could not be loaded right now. Please try again.</p>
+        <button className="live-vote-count__retry" type="button" onClick={() => void refetch()}>
+          Try again
+        </button>
+      </section>
+    );
+  }
+
+  if (showUnavailable && isLoading) {
+    return (
+      <section className="live-vote-count live-vote-count--state" role="status" aria-busy="true">
+        <h2 className="live-vote-count__title">Loading live votes…</h2>
+      </section>
+    );
+  }
+
+  if (!shouldPoll || !data?.enabled || !data.positions || !responseIsLive) {
+    if (!showUnavailable) return null;
+    const message = !shouldPoll || (data && !responseIsLive)
+      ? 'Live votes are available while voting is open or paused.'
+      : 'Public live vote counts are not enabled for this election.';
+    return (
+      <section className="live-vote-count live-vote-count--state" role="status">
+        <h2 className="live-vote-count__title">Live votes unavailable</h2>
+        <p>{message}</p>
+      </section>
+    );
   }
 
   const isPaused = data.status === 'voting_paused';
@@ -67,7 +103,9 @@ export function LiveVoteCount({
       </div>
 
       <p className="live-vote-count__note">
-        Unofficial counts refresh about every 30 seconds.
+        {isError
+          ? 'Showing the last available counts; refresh is temporarily unavailable.'
+          : 'Unofficial counts refresh about every 30 seconds.'}
       </p>
       <p className="live-vote-count__legend">
         Percentages show each candidate&apos;s share of candidate votes. Withheld votes are listed separately.

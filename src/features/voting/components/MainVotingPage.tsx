@@ -102,7 +102,7 @@ export function MainVotingPage({
 
   return (
     <>
-      <ElectionHead election={election} />
+      <ElectionHead election={election} showLiveVotesLink />
 
       <h2 className="vote__section-title">VOTE YOUR CANDIDATES</h2>
 

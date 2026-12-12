@@ -165,7 +165,7 @@ export default function VotePage() {
 
   if (state.step === 'idle' || state.step === 'otp_pending') {
     return (
-      <VoteFlowLayout electionId={electionId}>
+      <VoteFlowLayout electionId={electionId} showLiveVotesLink>
         {(election, isElectionLoading, visibility) => {
           if (state.step === 'otp_pending') return <OtpEntryForm />;
           return (

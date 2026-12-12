@@ -67,7 +67,7 @@ export function VoteReviewPage({
 
   return (
     <>
-      <ElectionHead election={election} />
+      <ElectionHead election={election} showLiveVotesLink />
 
       <button
         className="pagination__btn pagination__btn--prev review-top-back"

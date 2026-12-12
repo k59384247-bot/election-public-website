@@ -24,6 +24,10 @@ function maskEmail(email: string): string {
   return `${visible}......${email.slice(atIndex)}`;
 }
 
+function secondsUntil(expiration: number | null): number | null {
+  return expiration === null ? null : Math.max(0, Math.ceil((expiration - Date.now()) / 1000));
+}
+
 function formatCountdown(totalSeconds: number): string {
   const minutes = Math.floor(totalSeconds / 60);
   const seconds = totalSeconds % 60;
@@ -46,12 +50,13 @@ export function OtpEntryForm() {
     submitPublicRegistration,
     submitOtpAndExchangeToken,
     submitPublicOtpAndExchangeToken,
-    otpExpiresInSeconds,
+    otpExpiresAt,
+    otpDraft: digits,
+    setOtpDraft: setDigits,
+    clearOtpDraft,
     otpSendCount,
     otpDeliveryQueued,
   } = useVotingSession();
-
-  const [digits, setDigits] = useState<string[]>(Array(OTP_LENGTH).fill(''));
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [verifyErrorCode, setVerifyErrorCode] = useState<ClientErrorCode | null>(null);
   const [isResending, setIsResending] = useState(false);
@@ -63,10 +68,10 @@ export function OtpEntryForm() {
   // pattern for adjusting state on a prop change without an extra render
   // round-trip.
   const [countdownGeneration, setCountdownGeneration] = useState(otpSendCount);
-  const [secondsLeft, setSecondsLeft] = useState<number | null>(otpExpiresInSeconds);
+  const [secondsLeft, setSecondsLeft] = useState<number | null>(() => secondsUntil(otpExpiresAt));
   if (otpSendCount !== countdownGeneration) {
     setCountdownGeneration(otpSendCount);
-    setSecondsLeft(otpExpiresInSeconds);
+    setSecondsLeft(secondsUntil(otpExpiresAt));
   }
 
   const inputRefs = useRef<Array<HTMLInputElement | null>>([]);
@@ -75,12 +80,22 @@ export function OtpEntryForm() {
   // per-second setState happens inside the interval's own callback, not
   // synchronously in the effect body.
   useEffect(() => {
-    if (otpExpiresInSeconds === null) return;
-    const id = setInterval(() => {
-      setSecondsLeft((prev) => (prev === null ? null : Math.max(0, prev - 1)));
+    if (otpExpiresAt === null) {
+      setSecondsLeft(null);
+      return;
+    }
+
+    const id = window.setInterval(() => {
+      const remaining = secondsUntil(otpExpiresAt);
+      setSecondsLeft(remaining);
+      if (remaining === 0) {
+        clearOtpDraft();
+        window.clearInterval(id);
+      }
     }, 1000);
-    return () => clearInterval(id);
-  }, [countdownGeneration, otpExpiresInSeconds]);
+    setSecondsLeft(secondsUntil(otpExpiresAt));
+    return () => window.clearInterval(id);
+  }, [countdownGeneration, otpExpiresAt, clearOtpDraft]);
 
   // Local to this screen, not the reducer/session — a resend-spam guard
   // only, independent of the server's own RATE_LIMITED enforcement.
@@ -187,7 +202,7 @@ export function OtpEntryForm() {
       setVerifyErrorCode(code);
       // Wrong or expired code needs re-entry; rate-limit/network don't.
       if (code === 'INVALID_OTP' || code === 'OTP_EXPIRED') {
-        setDigits(Array(OTP_LENGTH).fill(''));
+        clearOtpDraft();
         inputRefs.current[0]?.focus();
       }
     } finally {
@@ -206,7 +221,7 @@ export function OtpEntryForm() {
         await submitIdentity(electionId, matricNumber, email);
       }
       setVerifyErrorCode(null);
-      setDigits(Array(OTP_LENGTH).fill(''));
+      clearOtpDraft();
       inputRefs.current[0]?.focus();
       setResendGeneration((generation) => generation + 1);
     } catch (err) {

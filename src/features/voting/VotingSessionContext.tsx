@@ -11,6 +11,7 @@ import {
   useState,
   type Dispatch,
   type ReactNode,
+  type SetStateAction,
 } from 'react';
 import { signInWithCustomToken, getIdToken, setPersistence, inMemoryPersistence } from 'firebase/auth';
 import { auth } from '@/lib/firebase';
@@ -28,6 +29,7 @@ import { clearEmailBrowserToken } from './emailLinkStorage';
 import { clearBallotDraft } from './useBallotDraft';
 
 const OTP_FAILURE_CODES: readonly string[] = ['INVALID_OTP', 'OTP_LOCKED', 'OTP_EXPIRED'];
+const EMPTY_OTP_DRAFT = ['', '', '', '', '', ''];
 
 function isOtpFailureCode(code: string): code is OtpFailureCode {
   return OTP_FAILURE_CODES.includes(code);
@@ -60,6 +62,11 @@ export interface VotingSessionContextValue {
    * both the initial submit and the OTP screen's resend (same function).
    */
   otpExpiresInSeconds: number | null;
+  otpExpiresAt: number | null;
+  /** Kept in app memory only; never persisted to browser storage. */
+  otpDraft: string[];
+  setOtpDraft: Dispatch<SetStateAction<string[]>>;
+  clearOtpDraft: () => void;
   /**
    * Increments every time submitIdentity succeeds (initial send or resend).
    * The OTP screen's countdown must restart on resend even when the server
@@ -94,7 +101,10 @@ export function VotingSessionProvider({
 }) {
   const [state, dispatch] = useReducer(votingSessionReducer, initialVotingSessionState);
   const [otpExpiresInSeconds, setOtpExpiresInSeconds] = useState<number | null>(null);
+  const [otpExpiresAt, setOtpExpiresAt] = useState<number | null>(null);
+  const [otpDraft, setOtpDraft] = useState<string[]>(EMPTY_OTP_DRAFT);
   const [otpSendCount, setOtpSendCount] = useState(0);
+  const clearOtpDraft = useCallback(() => setOtpDraft(EMPTY_OTP_DRAFT), []);
   const [otpDeliveryQueued, setOtpDeliveryQueued] = useState<boolean | null>(null);
   const [lockoutNotice, setLockoutNotice] = useState<string | null>(null);
   const [emailLinkExpiresAt, setEmailLinkExpiresAt] = useState<number | null>(null);
@@ -117,7 +127,9 @@ export function VotingSessionProvider({
     // success edge out of idle) — the caller catches and shows the
     // VOTER_INELIGIBLE/ALREADY_VOTED/etc. state itself via errors.ts.
     const result = await validateVoter({ tenantId, electionId, matricNumber, email });
+    clearOtpDraft();
     setOtpExpiresInSeconds(result.expiresInSeconds);
+    setOtpExpiresAt(Date.now() + result.expiresInSeconds * 1000);
     setOtpDeliveryQueued(result.deliveryQueued ?? true);
     setOtpSendCount((count) => count + 1);
     // Guarded to a no-op by the reducer when step isn't 'idle' — this same
@@ -125,7 +137,7 @@ export function VotingSessionProvider({
     // still needs the validateVoter() call and the refreshed countdown
     // above without re-triggering the idle -> otp_pending transition.
     dispatch({ type: 'SUBMIT_IDENTITY_SUCCESS', matricNumber, email });
-  }, [tenantId]);
+  }, [tenantId, clearOtpDraft]);
 
   const submitPublicRegistration = useCallback(
     async (
@@ -134,7 +146,9 @@ export function VotingSessionProvider({
       registrationData: Record<string, string | number | boolean>
     ) => {
       const result = await validateVoter({ tenantId, electionId, email, registrationData });
+      clearOtpDraft();
       setOtpExpiresInSeconds(result.expiresInSeconds);
+      setOtpExpiresAt(Date.now() + result.expiresInSeconds * 1000);
       setOtpDeliveryQueued(result.deliveryQueued ?? true);
       setOtpSendCount((count) => count + 1);
       dispatch({
@@ -144,7 +158,7 @@ export function VotingSessionProvider({
         registrationData,
       });
     },
-    [tenantId]
+    [tenantId, clearOtpDraft]
   );
 
   const submitOtpAndExchangeToken = useCallback(async (electionId: string, matricNumber: string, otp: string) => {
@@ -160,6 +174,11 @@ export function VotingSessionProvider({
       customToken = result.customToken;
     } catch (err) {
       if (err instanceof ApiRequestError && isOtpFailureCode(err.code)) {
+        clearOtpDraft();
+        if (err.code !== 'INVALID_OTP') {
+          setOtpExpiresAt(null);
+          setOtpExpiresInSeconds(null);
+        }
         if (err.code === 'OTP_LOCKED') {
           setLockoutNotice(getErrorDescriptor(err.code).userMessage);
         }
@@ -176,8 +195,11 @@ export function VotingSessionProvider({
     // just rethrow for the form to show a generic retry.
     const userCredential = await signInWithCustomToken(auth, customToken);
     const idToken = await getIdToken(userCredential.user);
+    clearOtpDraft();
+    setOtpExpiresAt(null);
+    setOtpExpiresInSeconds(null);
     dispatch({ type: 'VERIFY_OTP_SUCCESS', idToken });
-  }, [tenantId, state.email]);
+  }, [tenantId, state.email, clearOtpDraft]);
 
   const submitPublicOtpAndExchangeToken = useCallback(
     async (electionId: string, email: string, otp: string) => {
@@ -187,6 +209,11 @@ export function VotingSessionProvider({
         customToken = result.customToken;
       } catch (err) {
         if (err instanceof ApiRequestError && isOtpFailureCode(err.code)) {
+          clearOtpDraft();
+          if (err.code !== 'INVALID_OTP') {
+            setOtpExpiresAt(null);
+            setOtpExpiresInSeconds(null);
+          }
           if (err.code === 'OTP_LOCKED') {
             setLockoutNotice(getErrorDescriptor(err.code).userMessage);
           }
@@ -197,9 +224,12 @@ export function VotingSessionProvider({
 
       const userCredential = await signInWithCustomToken(auth, customToken);
       const idToken = await getIdToken(userCredential.user);
+      clearOtpDraft();
+      setOtpExpiresAt(null);
+      setOtpExpiresInSeconds(null);
       dispatch({ type: 'VERIFY_OTP_SUCCESS', idToken });
     },
-    [tenantId]
+    [tenantId, clearOtpDraft]
   );
 
   const getFreshIdToken = useCallback(async () => {
@@ -222,10 +252,18 @@ export function VotingSessionProvider({
     emailLinkElectionRef.current = null;
     setEmailLinkExpiresAt(null);
     dispatch({ type: 'RESET' });
+    clearOtpDraft();
+    setOtpExpiresAt(null);
     setOtpExpiresInSeconds(null);
     setOtpSendCount(0);
     setOtpDeliveryQueued(null);
-  }, [tenantId]);
+  }, [tenantId, clearOtpDraft]);
+
+  useEffect(() => {
+    if (state.step !== 'otp_pending' || otpExpiresAt === null) return;
+    const timer = window.setTimeout(clearOtpDraft, Math.max(0, otpExpiresAt - Date.now()));
+    return () => window.clearTimeout(timer);
+  }, [clearOtpDraft, otpExpiresAt, state.step]);
 
   useEffect(() => {
     if (emailLinkExpiresAt === null || !['token_acquired', 'ballot_in_progress'].includes(state.step)) return;
@@ -264,6 +302,10 @@ export function VotingSessionProvider({
       getFreshIdToken,
       reset,
       otpExpiresInSeconds,
+      otpExpiresAt,
+      otpDraft,
+      setOtpDraft,
+      clearOtpDraft,
       otpSendCount,
       otpDeliveryQueued,
       lockoutNotice,
@@ -280,6 +322,10 @@ export function VotingSessionProvider({
       getFreshIdToken,
       reset,
       otpExpiresInSeconds,
+      otpExpiresAt,
+      otpDraft,
+      setOtpDraft,
+      clearOtpDraft,
       otpSendCount,
       otpDeliveryQueued,
       lockoutNotice,

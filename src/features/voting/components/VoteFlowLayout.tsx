@@ -8,7 +8,7 @@ import type { Election, ElectionVisibility, PublicElectionStatus } from '@/lib/t
 import { useElection } from '@/features/election/useElection';
 import { getElectionById } from '@/features/election/api';
 import { ElectionMeta } from '@/features/election/components/ElectionMeta';
-import { LiveVoteCount } from './LiveVoteCount';
+import { LiveVoteCountLink } from './LiveVoteCountLink';
 import { AssistanceCard } from './AssistanceCard';
 import { useTenant } from '@/features/tenant/TenantContext';
 import { TenantLogo } from '@/features/tenant/components/TenantLogo';
@@ -35,8 +35,10 @@ const STATUS_CONFIG: Record<PublicElectionStatus, { label: string; pillClass: st
 export function VoteFlowLayout({
   electionId,
   children,
+  showLiveVotesLink = false,
 }: {
   electionId: string;
+  showLiveVotesLink?: boolean;
   children:
     | ReactNode
     | ((
@@ -121,8 +123,12 @@ export function VoteFlowLayout({
               />
             )}
 
-            {electionStatus ? (
-              <LiveVoteCount electionId={electionId} status={electionStatus} />
+            {showLiveVotesLink && electionStatus ? (
+              <LiveVoteCountLink
+                electionId={electionId}
+                status={electionStatus}
+                className="live-vote-link--hero"
+              />
             ) : null}
           </section>
 
