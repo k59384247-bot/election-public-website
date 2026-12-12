@@ -1888,7 +1888,7 @@
   display: block;
   height: 100%;
   border-radius: inherit;
-  background-color: var(--color-gold);
+  background-color: var(--color-wine);
   transition: width 180ms ease-out;
 }
 
