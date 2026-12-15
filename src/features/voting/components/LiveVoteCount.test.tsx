@@ -123,6 +123,21 @@ describe('public leaderboard detail', () => {
     for (const group of ['Female', 'Medicine', '200', 'Alpha']) expect(screen.queryByText(group)).toBeNull();
   });
 
+  it('shows summary cards while Participation and its tab are off', async () => {
+    api.liveCount.mockResolvedValue({
+      ...response('voting_open'),
+      views: { participation: false, voteBreakdown: true },
+      summary: { registeredVoters: 14, votesCast: 9, nonVoters: 5, turnoutPercent: 64.3 },
+    });
+    mount('voting_open');
+    await advance(1);
+    for (const label of ['Registered voters', 'Voted', 'Non-voters', 'Turnout']) expect(screen.getByText(label)).toBeTruthy();
+    expect(screen.getByText('14')).toBeTruthy();
+    expect(screen.getByText('64.3%')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Participation' })).toBeNull();
+    expect(screen.getByRole('heading', { name: 'President' })).toBeTruthy();
+  });
+
   it('keeps demographic participation details in Participation', async () => {
     api.liveCount.mockResolvedValue({
       ...response('voting_open'),
@@ -131,12 +146,16 @@ describe('public leaderboard detail', () => {
         summary: { registered: 40, voted: 20, nonVoters: 20, turnoutPercent: 50 },
         breakdowns: {
           byGender: [{ group: 'Female', registered: 20, voted: 10, nonVoters: 10, turnoutPercent: 50 }],
+          byLevel: [{ group: '100L', registered: '<5', voted: '<5', nonVoters: '<5', turnoutPercent: null }],
         },
       },
     });
     mount('voting_open');
     await advance(1);
     expect(screen.getByRole('columnheader', { name: 'Gender' })).toBeTruthy();
+    expect(screen.getByRole('columnheader', { name: 'Level' })).toBeTruthy();
+    expect(screen.getByText('100L')).toBeTruthy();
+    expect(screen.getAllByText('<5')).toHaveLength(3);
     expect(screen.getByText('Female')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Vote breakdown' }));
     expect(screen.getByRole('heading', { name: 'President' })).toBeTruthy();

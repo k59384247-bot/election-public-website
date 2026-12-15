@@ -209,6 +209,8 @@ export function LiveVoteCount({
   const activeView = viewOptions.some((view) => view.id === selectedView) ? selectedView : defaultView;
   const turnout = data.turnout?.summary;
   const isPublicRegistration = typeof data.summary?.verifiedVoters === 'number';
+  const hasRosterSummary = data.summary?.registeredVoters !== undefined || hasParticipation;
+  const summaryTurnoutPercent = data.summary?.turnoutPercent ?? turnout?.turnoutPercent;
   const sectionHeading = activeView === 'voteBreakdown' ? 'Vote breakdown' : 'Participation';
 
   return (
@@ -241,16 +243,16 @@ export function LiveVoteCount({
         </p>
       ) : null}
 
-      {(hasParticipation || isPublicRegistration) ? (
+      {(hasRosterSummary || isPublicRegistration) ? (
         <div className="live-monitoring__summary" aria-label="Election participation summary">
-          {hasParticipation ? (
+          {hasRosterSummary ? (
             <>
               <SummaryCard label="Registered voters" value={formatAggregate(data.summary?.registeredVoters ?? turnout?.registered)} />
               <SummaryCard label="Voted" value={formatAggregate(data.summary?.votesCast ?? turnout?.voted)} />
               <SummaryCard label="Non-voters" value={formatAggregate(data.summary?.nonVoters ?? turnout?.nonVoters)} />
               <SummaryCard
                 label="Turnout"
-                value={turnout?.turnoutPercent === null || turnout?.turnoutPercent === undefined ? '—' : String(turnout.turnoutPercent) + '%'}
+                value={summaryTurnoutPercent === null || summaryTurnoutPercent === undefined ? '—' : String(summaryTurnoutPercent) + '%'}
               />
             </>
           ) : (
