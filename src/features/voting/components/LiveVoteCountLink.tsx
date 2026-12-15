@@ -30,7 +30,7 @@ export function LiveVoteCountLink({
   return (
     <Link className={`live-vote-link ${className}`.trim()} href={liveVotesHref(tenantId, electionId)}>
       <Activity className="live-vote-link__icon" aria-hidden="true" />
-      <span>View live votes</span>
+      <span>Live Monitoring</span>
       <ArrowRight className="live-vote-link__arrow" aria-hidden="true" />
     </Link>
   );

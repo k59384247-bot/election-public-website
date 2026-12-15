@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, cleanup, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { QueryClient, QueryClientProvider, focusManager } from '@tanstack/react-query';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { LiveVoteCountResponse, PublicElectionStatus } from '@/lib/types';
@@ -47,14 +47,14 @@ describe('public live vote count polling', () => {
     mount(status);
     await advance(90_000);
     expect(api.liveCount).not.toHaveBeenCalled();
-    expect(screen.queryByText('Live vote count')).toBeNull();
+    expect(screen.queryByText('Live Monitoring')).toBeNull();
   });
 
   it.each(activeStatuses)('displays counts and polls every 30 seconds for %s', async (status) => {
     api.liveCount.mockResolvedValue(response(status));
     mount(status);
     await advance(1);
-    expect(screen.getByText('Live vote count')).toBeTruthy();
+    expect(screen.getByText('Live Monitoring')).toBeTruthy();
     expect(screen.getByText('Withheld votes')).toBeTruthy();
     expect(screen.getByText('2')).toBeTruthy();
     expect(api.liveCount).toHaveBeenCalledTimes(1);
@@ -68,7 +68,7 @@ describe('public live vote count polling', () => {
     view.setStatus(status);
     await advance(90_000);
     expect(api.liveCount).toHaveBeenCalledTimes(1);
-    expect(screen.queryByText('Live vote count')).toBeNull();
+    expect(screen.queryByText('Live Monitoring')).toBeNull();
   });
 
   it.each(inactiveStatuses)('stops interval and focus requests when the API reports %s', async (status) => {
@@ -77,7 +77,7 @@ describe('public live vote count polling', () => {
     mount('voting_open');
     await advance(30_001);
     expect(api.liveCount).toHaveBeenCalledTimes(2);
-    expect(screen.queryByText('Live vote count')).toBeNull();
+    expect(screen.queryByText('Live Monitoring')).toBeNull();
     focusManager.setFocused(false);
     focusManager.setFocused(true);
     await act(async () => { await client.invalidateQueries(); });
@@ -92,5 +92,55 @@ describe('public live vote count polling', () => {
     expect(api.liveCount).toHaveBeenCalledTimes(1);
     await advance(1);
     expect(api.liveCount).toHaveBeenCalledTimes(2);
+  });
+});
+
+
+describe('public leaderboard detail', () => {
+  it('ignores cached candidate demographics and shows overall position totals', async () => {
+    const payload = response('voting_open');
+    api.liveCount.mockResolvedValue({
+      ...payload,
+      views: { participation: false, voteBreakdown: true, demographicFilters: true },
+      positions: payload.positions?.map((position) => ({
+        ...position,
+        breakdowns: {
+          byGender: [{ group: 'Female', candidates: { c1: 4 }, withheldVotes: 1 }],
+          byDepartment: [{ group: 'Medicine', candidates: { c1: 4 }, withheldVotes: 1 }],
+          byLevel: [{ group: '200', candidates: { c1: 4 }, withheldVotes: 1 }],
+          byClass: [{ group: 'Alpha', candidates: { c1: 4 }, withheldVotes: 1 }],
+        },
+      })),
+    });
+    mount('voting_open');
+    await advance(1);
+    expect(screen.getByRole('heading', { name: 'President' })).toBeTruthy();
+    expect(screen.getByText('Candidate')).toBeTruthy();
+    expect(screen.getByText('5 votes')).toBeTruthy();
+    expect(screen.getByText('Withheld votes')).toBeTruthy();
+    expect(screen.getByText('2')).toBeTruthy();
+    expect(screen.queryByRole('group', { name: /vote breakdown filter/i })).toBeNull();
+    for (const group of ['Female', 'Medicine', '200', 'Alpha']) expect(screen.queryByText(group)).toBeNull();
+  });
+
+  it('keeps demographic participation details in Participation', async () => {
+    api.liveCount.mockResolvedValue({
+      ...response('voting_open'),
+      views: { participation: true, voteBreakdown: true },
+      turnout: {
+        summary: { registered: 40, voted: 20, nonVoters: 20, turnoutPercent: 50 },
+        breakdowns: {
+          byGender: [{ group: 'Female', registered: 20, voted: 10, nonVoters: 10, turnoutPercent: 50 }],
+        },
+      },
+    });
+    mount('voting_open');
+    await advance(1);
+    expect(screen.getByRole('columnheader', { name: 'Gender' })).toBeTruthy();
+    expect(screen.getByText('Female')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Vote breakdown' }));
+    expect(screen.getByRole('heading', { name: 'President' })).toBeTruthy();
+    expect(screen.queryByText('Female')).toBeNull();
+    expect(screen.queryByRole('group', { name: /vote breakdown filter/i })).toBeNull();
   });
 });

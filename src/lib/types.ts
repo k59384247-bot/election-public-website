@@ -132,10 +132,21 @@ export interface Election {
   positions: Position[];
 }
 
+export type PublicAggregateValue = number | '<5' | 'Suppressed';
+export type LiveVoteDimension = 'byDepartment' | 'byLevel' | 'byGender' | 'byClass';
+
 export interface LiveVoteCountCandidate {
   id: string;
   name: string;
   votes: number;
+}
+
+export interface LiveVoteCountDimensionRow {
+  group: string;
+  registered: PublicAggregateValue;
+  voted: PublicAggregateValue;
+  nonVoters: PublicAggregateValue;
+  turnoutPercent: number | null;
 }
 
 export interface LiveVoteCountPosition {
@@ -148,6 +159,26 @@ export interface LiveVoteCountPosition {
 export interface LiveVoteCountResponse {
   enabled: boolean;
   status: PublicElectionStatus;
+  views?: {
+    participation: boolean;
+    voteBreakdown: boolean;
+  };
+  summary?: {
+    registeredVoters?: PublicAggregateValue;
+    verifiedVoters?: number;
+    votesCast?: PublicAggregateValue;
+    nonVoters?: PublicAggregateValue;
+    turnoutPercent?: number | null;
+  };
+  turnout?: {
+    summary: {
+      registered: PublicAggregateValue;
+      voted: PublicAggregateValue;
+      nonVoters: PublicAggregateValue;
+      turnoutPercent: number | null;
+    };
+    breakdowns?: Partial<Record<LiveVoteDimension, LiveVoteCountDimensionRow[]>>;
+  };
   positions?: LiveVoteCountPosition[];
 }
 
