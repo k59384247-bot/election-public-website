@@ -96,6 +96,18 @@ export async function getElectionLiveVoteCount(
   return data;
 }
 
+/** Visibility check for voting-page links; does not load any live tally documents. */
+export async function getElectionLiveMonitoringStatus(
+  tenantId: string,
+  electionId: string,
+): Promise<Pick<LiveVoteCountResponse, 'enabled' | 'status'>> {
+  const { data } = await apiRequest<Pick<LiveVoteCountResponse, 'enabled' | 'status'>>(
+    '/v1/elections/' + encodeURIComponent(electionId) + '/live-tallies',
+    { tenantId, query: { metadataOnly: 'true' }, cache: 'no-store' }
+  );
+  return data;
+}
+
 /** Published aggregates only; never requests or downloads a PDF. */
 export async function getElectionResults(tenantId: string, electionId: string): Promise<ElectionResults> {
   const { data } = await apiRequest<ElectionResults>(`/v1/elections/${encodeURIComponent(electionId)}/results`, {
