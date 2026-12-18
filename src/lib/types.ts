@@ -132,7 +132,7 @@ export interface Election {
   positions: Position[];
 }
 
-export type PublicAggregateValue = number | '<5' | 'Suppressed';
+export type PublicAggregateValue = number;
 export type LiveVoteDimension = 'byDepartment' | 'byLevel' | 'byGender' | 'byClass';
 
 export interface LiveVoteCountCandidate {
@@ -164,6 +164,9 @@ export interface LiveVoteCountResponse {
     voteBreakdown: boolean;
   };
   summary?: {
+    registeredAtOpening?: number | null;
+    addedDuringElection?: number | null;
+    removedDuringElection?: number | null;
     registeredVoters?: PublicAggregateValue;
     verifiedVoters?: number;
     votesCast?: PublicAggregateValue;

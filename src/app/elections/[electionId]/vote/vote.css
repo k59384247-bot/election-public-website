@@ -1630,9 +1630,11 @@
   align-self: center;
   gap: var(--space-2);
   min-height: 40px;
-  padding: var(--space-1) var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid #464646;
   border-radius: var(--radius-btn);
-  color: var(--color-gold-100);
+  background-color: #2b2b2b;
+  color: var(--color-header-text);
   font-size: var(--fs-sm);
   font-weight: 600;
   line-height: var(--lh-sm);
@@ -1641,8 +1643,13 @@
 }
 
 .live-vote-link:hover {
-  background-color: rgba(244, 201, 93, 0.1);
+  background-color: #373737;
   color: var(--color-header-text);
+}
+
+.live-vote-link:focus-visible {
+  outline: 2px solid var(--color-gold-100);
+  outline-offset: 3px;
 }
 
 .live-vote-link__icon {
@@ -1918,9 +1925,94 @@
 
 
 /* ----- Public Live Monitoring --------------------------------------------- */
+.live-monitoring {
+  background-color: #242424;
+}
+
+.live-monitoring__summary-block {
+  display: flex;
+  flex-direction: column;
+}
+
+.live-monitoring__summary-help {
+  position: relative;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.live-monitoring__info-button {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-btn);
+  background: transparent;
+  color: var(--color-body-text);
+  cursor: pointer;
+}
+
+.live-monitoring__info-button:hover {
+  background: rgba(250, 249, 247, 0.08);
+  color: var(--color-header-text);
+}
+
+.live-monitoring__info-button:focus-visible {
+  outline: 2px solid var(--color-gold-100);
+  outline-offset: 2px;
+}
+
+.live-monitoring__info-panel {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 20;
+  width: min(440px, 100%);
+  padding: var(--space-4);
+  border: 1px solid #4a4a4a;
+  border-radius: var(--radius-card);
+  background: #303030;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+  text-align: left;
+}
+
+.live-monitoring__info-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+  color: var(--color-header-text);
+  font-size: var(--fs-body);
+  font-weight: 600;
+  line-height: var(--lh-body);
+}
+
+.live-monitoring__info-heading {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.live-monitoring__info-heading svg {
+  flex: 0 0 auto;
+  color: var(--color-gold-100);
+}
+
+.live-monitoring__info-copy {
+  margin: 0 0 var(--space-3);
+  color: var(--color-body-text);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+}
+
+
 .live-monitoring__summary {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-3);
   margin-top: var(--space-2);
 }
@@ -1928,12 +2020,13 @@
 .live-monitoring__summary-card {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
+  justify-content: space-between;
+  gap: var(--space-3);
   min-width: 0;
-  padding: var(--space-3);
-  border: 1px solid rgba(209, 204, 197, 0.16);
+  min-height: 120px;
+  padding: var(--space-4);
   border-radius: var(--radius-card);
-  background: rgba(250, 249, 247, 0.035);
+  background: #303030;
 }
 
 .live-monitoring__summary-label {
@@ -1944,9 +2037,62 @@
 
 .live-monitoring__summary-value {
   color: var(--color-header-text);
-  font-size: var(--fs-heading-sm);
+  font-size: clamp(1.75rem, 3vw, 2.25rem);
   font-variant-numeric: tabular-nums;
-  line-height: var(--lh-heading-sm);
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.live-monitoring__turnout {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin-block: var(--space-2);
+  padding-top: var(--space-4);
+  border-top: 1px solid rgba(209, 204, 197, 0.16);
+}
+
+.live-monitoring__turnout-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.live-monitoring__turnout-label {
+  margin: 0;
+  color: var(--color-header-text);
+  font-size: var(--fs-body-lg);
+  font-weight: 600;
+  line-height: var(--lh-body-lg);
+}
+
+.live-monitoring__turnout-value {
+  color: var(--color-wine);
+  font-size: clamp(1.75rem, 3vw, 2.25rem);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+}
+
+.live-monitoring__turnout-track {
+  height: 12px;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: rgba(250, 249, 247, 0.16);
+}
+
+.live-monitoring__turnout-fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--color-wine);
+}
+
+.live-monitoring__roster-note {
+  margin: 0;
+  color: rgba(209, 204, 197, 0.78);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-sm);
 }
 
 .live-monitoring__view-switch {
@@ -2020,6 +2166,65 @@
   line-height: var(--lh-body);
 }
 
+.live-monitoring__dimension--chart {
+  gap: var(--space-4);
+  padding: var(--space-4);
+  border: 1px solid rgba(209, 204, 197, 0.16);
+  border-radius: var(--radius-card);
+}
+
+.live-monitoring__participation-bars {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.live-monitoring__bar-row {
+  display: grid;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.live-monitoring__bar-label {
+  overflow: hidden;
+  color: var(--color-header-text);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-sm);
+  text-align: right;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.live-monitoring__bar-data {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 10px;
+}
+
+.live-monitoring__participation-track {
+  flex: 1 1 0%;
+  min-width: 0;
+  height: 22px;
+  overflow: hidden;
+  border-radius: 6px;
+  background: rgba(250, 249, 247, 0.16);
+}
+
+.live-monitoring__participation-fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+}
+
+.live-monitoring__bar-values {
+  color: rgba(209, 204, 197, 0.78);
+  font-size: var(--fs-sm);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--lh-sm);
+  white-space: nowrap;
+}
+
 .live-monitoring__table-wrap {
   overflow-x: auto;
   border: 1px solid rgba(209, 204, 197, 0.16);
@@ -2069,6 +2274,17 @@
 }
 
 @media (max-width: 640px) {
+  .live-monitoring__bar-data {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+  }
+
+  .live-monitoring__participation-track {
+    flex-basis: auto;
+    width: 100%;
+  }
+
   .live-monitoring__summary {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
